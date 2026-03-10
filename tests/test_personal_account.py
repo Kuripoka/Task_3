@@ -2,7 +2,6 @@ import pytest
 from pages.constructor_page import ConstructorPage
 from pages.personal_account_page import PersonalAccountPage
 from pages.base_page import BasePage
-from locators.common_locators import CommonLocators
 from locators.personal_account_locators import PersonalAccountLocators
 from data import PERSONAL_ACCOUNT_LINKS
 import allure
@@ -27,7 +26,6 @@ class TestPersonalAccountNavigation:
         base_page = BasePage(driver)
         personal_account_page = PersonalAccountPage(driver)
         personal_account_page.wait_and_find_element(PersonalAccountLocators.LOGOUT_BUTTON)
-        base_page.wait_for_element_to_disappear(CommonLocators.MODAL_OVERLAY)
         base_page.wait_and_click(click_locator)
         element = base_page.wait_and_find_element(expected_locator)
         assert element.is_displayed()

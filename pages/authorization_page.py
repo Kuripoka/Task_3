@@ -1,5 +1,4 @@
 from locators.authorization_locators import AuthorizationLocators
-from locators.common_locators import CommonLocators
 from pages.base_page import BasePage
 import allure
 
@@ -19,8 +18,6 @@ class AuthorizationPage(BasePage):
 
     @allure.step("Клик по кнопке \"Войти\"")
     def click_login_button(self):
-        if self.get_browser_name() == 'firefox':
-            self.wait_for_element_to_disappear(CommonLocators.MODAL_OVERLAY)
         self.wait_and_click(AuthorizationLocators.LOGIN_BUTTON)
         self.wait_url_not_contains("/login")
 

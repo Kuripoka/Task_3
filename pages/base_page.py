@@ -1,6 +1,7 @@
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support import expected_conditions as EC
+from locators.common_locators import CommonLocators
 from data import Config
 import allure
 
@@ -15,12 +16,14 @@ class BasePage:
         return self.driver.capabilities['browserName']
 
     @allure.step("Определение видимости элемента в текущий момент")
-    def wait_and_find_element(self, locator):
-        self.wait.until(EC.visibility_of_element_located(locator))
+    def wait_and_find_element(self, locator, timeout=None):
+        wait = WebDriverWait(self.driver, timeout or Config.DEFAULT_TIMEOUT)
+        wait.until(EC.visibility_of_element_located(locator))
         return self.driver.find_element(*locator)
     
     @allure.step("Клик по элементу")
     def wait_and_click(self, locator):
+        self.wait_for_element_to_disappear(CommonLocators.MODAL_OVERLAY)
         element = self.wait_and_find_element(locator)
         if self.get_browser_name().lower() == 'firefox':
             try:
@@ -59,6 +62,26 @@ class BasePage:
     @allure.step("Ожидание отсутствия текста в URL")
     def wait_url_not_contains(self, text):
         WebDriverWait(self.driver, Config.DEFAULT_TIMEOUT).until_not(EC.url_contains(text))
+
+    @allure.step("Ожидание появления текста в элементе")
+    def wait_for_text_in_element(self, locator, text, timeout=None):
+        wait = WebDriverWait(self.driver, timeout or Config.DEFAULT_TIMEOUT)
+        wait.until(EC.text_to_be_present_in_element(locator, text))
+
+    @allure.step("Ожидание исчезновения текста из элемента")
+    def wait_for_text_not_in_element(self, locator, text, timeout=None):
+        wait = WebDriverWait(self.driver, timeout or Config.DEFAULT_TIMEOUT)
+        wait.until_not(EC.text_to_be_present_in_element(locator, text))
+
+    @allure.step("Получение текста элемента")
+    def get_element_text(self, locator):
+        return self.wait_and_find_element(locator).text
+
+    @allure.step("Получение текстов всех элементов")
+    def get_elements_texts(self, locator, timeout=None):
+        self.wait_and_find_element(locator, timeout=timeout)
+        elements = self.driver.find_elements(*locator)
+        return [element.text for element in elements]
 
     @allure.step("Drag and drop элемента")
     def drag_and_drop_element(self, source_element, target_element):
